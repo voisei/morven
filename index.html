@@ -33,10 +33,30 @@ nav button{font:inherit;font-weight:700;font-size:15px;color:#efe6d6;background:
 nav button:hover{border-color:#efe6d6;}
 nav button.on{background:#efe6d6;color:#1d120d;border-color:#efe6d6;}
 nav button:focus-visible,g.place:focus-visible{outline:2px solid #e9c46a;outline-offset:2px;}
+/* opening: the scroll unrolls from the centre */
+.stage{position:relative;}
+.roll{position:absolute;top:-1.2%;height:102.4%;width:5%;left:50%;opacity:0;pointer-events:none;
+  border:2px solid #1d120d;border-radius:46% / 2.5%;
+  background:linear-gradient(90deg,#57473a 0%,#bfae93 10%,#f4ebd8 30%,#fffdf6 44%,#e9dfca 60%,#b3a388 82%,#4f4034 100%);
+  box-shadow:0 0 22px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.25);}
+.roll::before,.roll::after{content:"";position:absolute;left:22%;width:56%;height:2.2%;background:linear-gradient(90deg,#1a100b,#5a4030 45%,#1a100b);border-radius:40%;}
+.roll::before{top:-1.6%;}
+.roll::after{bottom:-1.6%;}
+.stage.unroll svg{animation:reveal 2.4s cubic-bezier(.55,.06,.3,1) .55s both;}
+.stage.unroll .roll.l{animation:rollL 2.4s cubic-bezier(.55,.06,.3,1) .55s both;}
+.stage.unroll .roll.r{animation:rollR 2.4s cubic-bezier(.55,.06,.3,1) .55s both;}
+.stage.unroll #title,.stage.unroll #labels,.stage.unroll #top,.stage.unroll #dim{animation:ink 1s ease 2.75s both;}
+.stage.unroll + nav{animation:ink .8s ease 3.1s both;}
+@keyframes reveal{from{clip-path:inset(0 50% 0 50%);}to{clip-path:inset(0 0 0 0);}}
+@keyframes rollL{0%{left:50%;width:5%;opacity:1;transform:translateX(-100%);}90%{opacity:1;}100%{left:1.2%;width:1.6%;opacity:0;transform:translateX(-100%);}}
+@keyframes rollR{0%{left:50%;width:5%;opacity:1;transform:translateX(0);}90%{opacity:1;}100%{left:98.8%;width:1.6%;opacity:0;transform:translateX(0);}}
+@keyframes ink{from{opacity:0;}to{opacity:1;}}
+@media (prefers-reduced-motion: reduce){.stage.unroll svg,.stage.unroll .roll,.stage.unroll #title,.stage.unroll #labels,.stage.unroll #top,.stage.unroll #dim,.stage.unroll + nav{animation:none;}}
 </style>
 </head>
 <body>
 <div class="wrap">
+<div class="stage unroll" id="stage">
 <svg id="map" viewBox="0 0 1536 1024" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="발테른 왕국 북부 지도">
   <defs>
     <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="26"/></filter>
@@ -48,6 +68,8 @@ nav button:focus-visible,g.place:focus-visible{outline:2px solid #e9c46a;outline
   <rect id="dim" width="1536" height="1024" fill="#140c08" opacity=".6" mask="url(#spotmask)" style="display:none;pointer-events:none"/>
   <g id="top"></g>
 </svg>
+<div class="roll l" aria-hidden="true"></div><div class="roll r" aria-hidden="true"></div>
+</div>
 <nav id="nav"></nav>
 </div>
 <script>
@@ -97,6 +119,11 @@ function render() {
   const mk = (txt, k) => { const b = document.createElement('button'); b.textContent = txt; if ((k || '') === (focus ? key : '')) b.className = 'on'; b.onclick = () => { location.hash = k ? encodeURIComponent(k) : ''; }; nav.appendChild(b); };
   mk('전체', ''); for (const p of DATA.places) mk(p.name, p.key);
 }
+const stage = document.getElementById('stage');
+const endIntro = () => stage.classList.remove('unroll');
+if (new URLSearchParams(location.search).has('static')) endIntro();
+stage.addEventListener('animationend', e => { if (e.animationName === 'ink' && e.target.id === 'labels') endIntro(); });
+addEventListener('pointerdown', endIntro, { once: true, capture: true });
 addEventListener('hashchange', render);
 addEventListener('keydown', e => { if (e.key === 'Escape') location.hash = ''; });
 render();
