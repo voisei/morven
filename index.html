@@ -37,9 +37,12 @@ nav button:focus-visible,g.place:focus-visible{outline:2px solid #e9c46a;outline
 .stage{position:relative;}
 .roll{position:absolute;top:-1.2%;height:102.4%;width:5%;left:50%;opacity:0;pointer-events:none;
   border:2px solid #1d120d;border-radius:46% / 2.5%;
-  background:linear-gradient(90deg,#57473a 0%,#bfae93 10%,#f4ebd8 30%,#fffdf6 44%,#e9dfca 60%,#b3a388 82%,#4f4034 100%);
-  box-shadow:0 0 22px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.25);}
-.roll::before,.roll::after{content:"";position:absolute;left:22%;width:56%;height:2.2%;background:linear-gradient(90deg,#1a100b,#5a4030 45%,#1a100b);border-radius:40%;}
+  background:
+    linear-gradient(90deg,rgba(58,38,26,.30) 0%,rgba(58,38,26,.08) 16%,rgba(58,38,26,0) 34%,rgba(58,38,26,0) 62%,rgba(58,38,26,.12) 82%,rgba(58,38,26,.36) 100%),
+    repeating-linear-gradient(90deg,transparent 0 22%,rgba(58,38,26,.16) 22% 24%,transparent 24% 31%),
+    #ece5d6;
+  box-shadow:0 0 14px rgba(0,0,0,.45);}
+.roll::before,.roll::after{content:"";position:absolute;left:22%;width:56%;height:2.2%;background:#2a1a12;border-radius:40%;}
 .roll::before{top:-1.6%;}
 .roll::after{bottom:-1.6%;}
 .stage.unroll svg{animation:reveal 2.4s cubic-bezier(.55,.06,.3,1) .55s both;}
