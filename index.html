@@ -182,10 +182,21 @@ const setFocus = k => { clearTimeout(clearTimer); if (focusKey !== k) { focusKey
 const clearFocus = (delay = 90) => { clearTimeout(clearTimer); clearTimer = setTimeout(() => { if (focusKey !== null) { focusKey = null; render(); } }, delay); };
 addEventListener('pointerdown', e => { lastPointer = e.pointerType; }, true);
 const zones = document.getElementById('zones');
+// A scroll that has just opened ignores the resting mouse: a place is picked only once the mouse really moves.
+let hoverArmed = true, armFrom = null;
+function restHover() { hoverArmed = false; armFrom = null; }
+addEventListener('pointermove', e => {
+  if (hoverArmed || e.pointerType !== 'mouse' || intro !== 'open') return;
+  if (!armFrom) { armFrom = [e.clientX, e.clientY]; return; }
+  if (Math.hypot(e.clientX - armFrom[0], e.clientY - armFrom[1]) < 8) return;
+  hoverArmed = true;
+  const z = document.elementFromPoint(e.clientX, e.clientY);
+  if (z && z.dataset && byKey[z.dataset.key]) setFocus(z.dataset.key);
+}, true);
 function addZone(s, key, cls) {
   const p = byKey[key];
-  s.setAttribute('class', cls);
-  s.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') setFocus(key); });
+  s.setAttribute('class', cls); s.dataset.key = key;
+  s.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && hoverArmed) setFocus(key); });
   s.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') clearFocus(); });
   s.addEventListener('click', e => { if (lastPointer !== 'mouse') { e.stopPropagation(); if (focusKey === key) clearFocus(0); else setFocus(key); } });
   zones.appendChild(s);
@@ -286,7 +297,7 @@ let intro = 'closed', audio = null, sound = null;
 function openNow() { intro = 'open'; stage.classList.remove('closed', 'unroll'); tabs.hidden = false; if (sound) sound.stop(); }
 function startIntro() {
   if (intro !== 'closed') return;
-  intro = 'rolling'; stage.classList.remove('closed'); stage.classList.add('unroll'); tabs.hidden = false;
+  intro = 'rolling'; stage.classList.remove('closed'); stage.classList.add('unroll'); tabs.hidden = false; restHover();
   if (audio && audio.state === 'running') sound = unrollSound(audio, audio.currentTime + 0.15, 2.4);
 }
 stage.addEventListener('animationend', e => { if (e.animationName === 'ink' && e.target.id === 'labels') { intro = 'open'; stage.classList.remove('unroll'); } });
